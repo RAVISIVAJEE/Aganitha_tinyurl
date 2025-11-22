@@ -13,7 +13,7 @@ async function loadLinks() {
             <tr>
                 <td><a href="/code/${link.code}" style="font-weight:bold;">${link.code}</a></td>
                 <td class="truncate" title="${link.original_url}">${link.original_url}</td>
-                <td>${link.clicks}</td>
+                <td>${Math.max(0, link.clicks - 1)}</td>
                 <td>
                     <a href="/code/${link.code}" class="btn" style="font-size:0.8rem; padding:0.25rem 0.5rem; margin-right:0.5rem;">Stats</a>
                     <button onclick="deleteLink('${link.code}')" class="btn btn-delete">Delete</button>
