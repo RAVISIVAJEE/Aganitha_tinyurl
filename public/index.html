@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TinyLink Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="nav">
+            <h1>TinyLink</h1>
+        </header>
+
+        <section class="create-link">
+            <h2>Create New Link</h2>
+            <form id="createForm">
+                <div class="form-group">
+                    <label>Original URL</label>
+                    <input type="url" name="url" required placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label>Custom Code (Optional, 6-8 chars)</label>
+                    <input type="text" name="code" placeholder="e.g. mylink" pattern="[A-Za-z0-9]{6,8}">
+                </div>
+                <button type="submit" class="btn">Shorten URL</button>
+                <p id="message" class="error hidden"></p>
+            </form>
+        </section>
+
+        <section style="margin-top: 2rem;">
+            <h2>Your Links</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Code</th>
+                        <th>Original URL</th>
+                        <th>Clicks</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="linksTable">
+                    <!-- Populated by JS -->
+                </tbody>
+            </table>
+        </section>
+    </div>
+
+    <script src="/main.js"></script>
+</body>
+</html>

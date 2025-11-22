@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Link Stats - TinyLink</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="nav">
+            <a href="/">&larr; Back to Dashboard</a>
+        </div>
+
+        <div id="loading">Loading stats...</div>
+        
+        <div id="statsContent" class="hidden">
+            <h1 id="codeTitle"></h1>
+            
+            <div class="stat-card" style="margin: 2rem 0; padding: 1rem; background: #f1f5f9; border-radius: 8px;">
+                <p><strong>Original URL:</strong> <a id="origUrl" href="#" target="_blank"></a></p>
+                <p><strong>Total Clicks:</strong> <span id="totalClicks" style="font-size: 1.5rem; font-weight: bold;"></span></p>
+                <p><strong>Created:</strong> <span id="createdAt"></span></p>
+                <p><strong>Last Clicked:</strong> <span id="lastClicked"></span></p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Simple inline script to fetch stats based on URL path
+        const code = window.location.pathname.split('/').pop();
+        
+        async function loadStats() {
+            try {
+                const res = await fetch(`/api/links/${code}`);
+                if (!res.ok) throw new Error('Link not found');
+                
+                const data = await res.json();
+                
+                document.getElementById('codeTitle').textContent = `Stats for /${data.code}`;
+                document.getElementById('origUrl').href = data.original_url;
+                document.getElementById('origUrl').textContent = data.original_url;
+                document.getElementById('totalClicks').textContent = data.clicks;
+                document.getElementById('createdAt').textContent = new Date(data.created_at).toLocaleString();
+                document.getElementById('lastClicked').textContent = data.last_clicked_at 
+                    ? new Date(data.last_clicked_at).toLocaleString() 
+                    : 'Never';
+                
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('statsContent').classList.remove('hidden');
+            } catch (err) {
+                document.getElementById('loading').textContent = err.message;
+            }
+        }
+
+        loadStats();
+    </script>
+</body>
+</html>
