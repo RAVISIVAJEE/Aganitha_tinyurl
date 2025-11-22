@@ -115,13 +115,63 @@ app.get('/code/:code', (req, res) => {
 });
 
 // Redirect Logic (Must be last)
-app.get('/:code', async (req, res) => {
+
+// Handle HEAD requests without incrementing clicks (browsers/proxies may probe with HEAD)
+app.head('/:code', async (req, res) => {
   const { code } = req.params;
-  
+
   // Ignore favicon or static assets if they slip through
   if (code === 'favicon.ico') return res.status(404).end();
 
   try {
+    const result = await query(
+      'SELECT original_url FROM links WHERE code = $1',
+      [code]
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(404).end();
+    }
+
+    // Redirect (Express will send a Location header; HEAD responses have no body)
+    return res.redirect(result.rows[0].original_url);
+  } catch (err) {
+    console.error(err);
+    return res.status(500).end();
+  }
+});
+
+// GET requests: increment clicks only for real navigations, ignoring prefetch/no-op probes
+app.get('/:code', async (req, res) => {
+  const { code } = req.params;
+
+  // Ignore favicon or static assets if they slip through
+  if (code === 'favicon.ico') return res.status(404).end();
+
+  // Detect prefetch/probe requests and non-HTML consumers to avoid double-counting:
+  const purpose = (req.get('Purpose') || '').toLowerCase();
+  const secFetchMode = (req.get('sec-fetch-mode') || '').toLowerCase();
+  const accept = (req.get('Accept') || '').toLowerCase();
+
+  const isPrefetch = purpose === 'prefetch' || secFetchMode === 'prefetch';
+  const isLikelyNonNavigation = !accept.includes('text/html');
+
+  try {
+    if (isPrefetch || isLikelyNonNavigation) {
+      // Don't increment for prefetches or non-HTML probes; just resolve and redirect.
+      const result = await query(
+        'SELECT original_url FROM links WHERE code = $1',
+        [code]
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).send('Link not found');
+      }
+
+      return res.redirect(result.rows[0].original_url);
+    }
+
+    // Real navigation: increment clicks
     const result = await query(
       'UPDATE links SET clicks = clicks + 1, last_clicked_at = NOW() WHERE code = $1 RETURNING original_url',
       [code]
